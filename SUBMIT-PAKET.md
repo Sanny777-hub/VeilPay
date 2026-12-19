@@ -22,3 +22,8 @@ Draft in docs/X-POST.md — do not post without Sanny approval.
 
 ## Video pitch
 Script in docs/VIDEO-SCRIPT.md — record after website deploy.
+
+## Update 19 Dec 2026
+- Codebase: https://github.com/Sanny777-hub/VeilPay
+- Root index.html pushed for GitHub Pages. Pages URL target: https://sanny777-hub.github.io/VeilPay/ — not live until Sanny enables Settings > Pages > Deploy from branch main / root.
+- HackQuest fields ready: name VeilPay, tagline and description above, codebase URL above, website URL above after Pages enabled, X post draft docs/X-POST.md, video script docs/VIDEO-SCRIPT.md.
