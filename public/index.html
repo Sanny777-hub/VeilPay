@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeilPay — Private Payroll on AnomaPay</title>
+<style>body{margin:0;font-family:system-ui;background:#07111f;color:#eef4ff}main{max-width:980px;margin:auto;padding:28px 18px 60px}.hero{padding:42px 0 24px}h1{font-size:clamp(42px,8vw,76px);margin:0}.gold{color:#f0b90b}.sub{font-size:20px;color:#b9c7dd;max-width:760px}.card{background:#0d1b2e;border:1px solid #213653;border-radius:20px;padding:20px;margin:18px 0}textarea{width:100%;min-height:150px;background:#06101e;color:#eef4ff;border:1px solid #2b4568;border-radius:14px;padding:14px;box-sizing:border-box}button{background:#f0b90b;color:#111;border:0;border-radius:999px;padding:13px 20px;font-weight:800;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.pill{display:inline-block;background:#14304f;border-radius:999px;padding:6px 10px;margin:3px}pre{white-space:pre-wrap;background:#06101e;padding:16px;border-radius:14px;overflow:auto}.ok{color:#5ee38d}.warn{color:#ffd166}</style></head>
+<body><main><section class="hero"><div class="pill">BNB Chain Privacy Hackathon · AnomaPay track</div>
+<h1>Gaji<span class="gold">Diam</span></h1><p class="sub">Private payroll for Indonesian remote teams. Salaries should not be public just because payment is onchain.</p>
+<p>Import a payroll CSV, validate AnomaPay Pay Addresses, build a shielded-transfer plan, and export a selective-disclosure receipt for each worker — without revealing everyone else's salary.</p></section>
+<section class="grid"><div class="card"><h3>Hidden in shielded transfer</h3><p>Sender identity · receiver identity · amount</p></div>
+<div class="card"><h3>Still visible</h3><p>Shielding deposit and unshielding withdrawal edges. VeilPay says this plainly before you pay.</p></div>
+<div class="card"><h3>Selective disclosure</h3><p>Each worker gets only their own receipt. No team-wide salary leak.</p></div></section>
+<section class="card"><h2>Build a payroll plan</h2><p>CSV columns: name,payAddress,amount,note</p>
+<textarea id="csv"></textarea><p><button id="build">Build private payroll plan</button> <button id="receipt">Export first worker receipt</button></p>
+<div id="status"></div><pre id="out"></pre></section>
+<section class="card"><h2>How execution works</h2><ol><li>Mint USDT into the AnomaPay shielded pool on BNB Smart Chain.</li><li>Build shielded → shielded transfers to each worker Pay Address with the AnomaPay SDK.</li><li>Submit parameters to the AnomaPay proving / transaction backend.</li><li>Workers burn to an EVM wallet only when they choose.</li></ol>
+<p class="warn">Demo safety: this page builds and validates the plan locally. It does not connect a wallet, sign, or move funds.</p></section></main>
+<script>
+const sample=[["Sari — editor","3Nwmnk1C4c2Kr7P4eheRGeCMm53EvFieHTBGPim8SjAZ1xAGruv3v6s7HWBmAM5RwZ9xtbzHdAJ5WJuTY2vPJtFWoCSxv4py9HiZhh1Ku4o4db24zoQ5Bn6WXzDyRMDK8zwCNNYXwBtfw9HDJgpZgA9PxHurCEQvC2VnV8Tt2wAhhR9vDFDWr7hD",450],["Bima — designer","3kgeoj1DB74KPhGRkD7jNPitZuZ7rfSzGD7y7QvjWra3hRAfXBs9BJX98uTa2Y9GW4s1nzFovGNUXgPUVvwez5Qju4EHpJQYsSnEsmT1GkDGDLBWrARK2KihkKCXYwqCkCjws91zgkArZ3qcKgjfzGR3tWdj1WefUCcrLjf4LyqBuXkA9o958GFH",380],["Rani — moderator","4ufrNguvnDMXvHUADdTFBypvQC82tcEPvTMvtXJXxKDpgsyPVcJb4nWUwFhwCzqeewCiXiimAQkpB84k6nGHWUYrEYKW4Ku4XhCy9FfguCtyMXMLEjza2JwzHBmvtd1WexuHQZi3x557FWcuEoGa5zZt9dijrPxYx2GXjhrtJwQgpQgsX4cgD5p5",220]];
+csv.value="name,payAddress,amount,note\n"+sample.map(r=>r.join(",")+",December retainer").join("\n");
+let plan;
+function parse(){const rows=csv.value.trim().split(/\n/).slice(1).filter(Boolean);return rows.map((l,i)=>{const c=l.split(",");return{id:i+1,name:c[0],payAddress:c[1],amount:+c[2],note:c[3]||""}})}
+function build(){const items=parse(),errors=[];items.forEach(w=>{if(!/^[A-Za-z0-9_-]{170,190}$/.test(w.payAddress))errors.push(w.name+": invalid Pay Address");if(!(w.amount>0))errors.push(w.name+": invalid amount")});
+plan={app:"VeilPay",chain:"BNB Smart Chain (56)",token:"USDT",period:"2026-12",total:items.reduce((s,w)=>s+w.amount,0),valid:!errors.length,errors,items:items.map(w=>({...w,shieldedTransfer:{operation:"transfer",direction:"shielded → shielded",receiverPayAddress:w.payAddress,amount:w.amount,token:"USDT"}}))};
+status.innerHTML=plan.valid?'<p class="ok">Valid plan: '+items.length+' workers, total '+plan.total+' USDT</p>':'<p class="warn">'+errors.join("<br>")+'</p>';out.textContent=JSON.stringify(plan,null,2)}
+buildBtn=document.getElementById("build");buildBtn.onclick=build;
+document.getElementById("receipt").onclick=()=>{if(!plan)build();const w=plan.items[0];out.textContent=JSON.stringify({receipt:"VeilPay private payroll receipt",worker:w.name,period:plan.period,amount:w.amount,token:"USDT",payAddressFingerprint:w.payAddress.slice(0,8)+"…"+w.payAddress.slice(-8),note:"Only this worker is disclosed."},null,2)};
+build();
+</script></body></html>

@@ -1,0 +1,22 @@
+{
+  "name": "gajidiam",
+  "version": "1.0.0",
+  "description": "Private payroll planner for AnomaPay on BNB Chain",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test",
+    "proof": "node scripts/anoma-proof.mjs",
+    "serve": "python3 -m http.server 4173 --directory public"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@anomaorg/anoma-app-sdk": "^2.0.1"
+  }
+}
